@@ -1,0 +1,20 @@
+# Core scientific stack
+numpy
+scipy
+pandas
+scikit-learn
+matplotlib
+pillow
+wfdb
+tqdm
+
+# Vision-language model + parameter-efficient fine-tuning
+torch>=2.2
+transformers>=4.49
+peft>=0.11
+accelerate
+
+# Notebooks
+jupyter
+ipykernel
+nbconvert

@@ -1,0 +1,29 @@
+# Datasets are NOT redistributed -- download them yourself (see scripts/download_data.py)
+data/
+datasets/
+*.dat
+*.hea
+*.mat
+*.zip
+
+# Model / HF caches
+*.safetensors
+*.bin
+.cache/
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+.ipynb_checkpoints/
+build/
+dist/
+.venv/
+venv/
+
+# OS
+.DS_Store
+
+# Secrets -- never commit credentials
+.env
+*.key

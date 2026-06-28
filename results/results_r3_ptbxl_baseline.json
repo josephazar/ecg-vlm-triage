@@ -1,0 +1,99 @@
+{
+  "config": {
+    "datasets": [
+      "ptbxl"
+    ],
+    "scorer": "trained_baseline",
+    "models": [
+      "hrv_gbm",
+      "cnn1d"
+    ],
+    "n_records": 7894,
+    "normal": 3679,
+    "abnormal": 4215,
+    "seed": 42,
+    "hrv_features": [
+      "hr_mean_mean",
+      "hr_mean_std",
+      "hr_mean_max",
+      "hr_mean_p90",
+      "rr_std_ms_mean",
+      "rr_std_ms_std",
+      "rr_std_ms_max",
+      "rr_std_ms_p90",
+      "rmssd_mean",
+      "rmssd_std",
+      "rmssd_max",
+      "rmssd_p90",
+      "cv_mean",
+      "cv_std",
+      "cv_max",
+      "cv_p90",
+      "frac_rrstd_gt120",
+      "frac_rmssd_gt90",
+      "frac_valid"
+    ],
+    "train_seconds": 29.5,
+    "timestamp": "2026-06-23T22:02:14"
+  },
+  "rows": [
+    {
+      "sampler": "hrv_gbm",
+      "K": 0,
+      "aggregator": "proba",
+      "tau": 4.7,
+      "n_train": 6991,
+      "n_test": 903,
+      "mean_budget": 0.0,
+      "train_bal_acc": 0.714,
+      "acc": 0.6312292358803987,
+      "sens": 0.5670731707317073,
+      "spec": 0.708029197080292,
+      "prec": 0.6992481203007519,
+      "f1": 0.6262626262626263,
+      "bal_acc": 0.6375511839059996,
+      "tp": 279,
+      "tn": 291,
+      "fp": 120,
+      "fn": 213,
+      "auc": 0.6786293592862936,
+      "spec_ci": [
+        0.6606491328800908,
+        0.7518416970802919
+      ],
+      "sens_ci": [
+        0.5251445394357849,
+        0.6112247286525644
+      ]
+    },
+    {
+      "sampler": "cnn1d",
+      "K": 0,
+      "aggregator": "proba",
+      "tau": 4.1,
+      "n_train": 6991,
+      "n_test": 903,
+      "mean_budget": 0.0,
+      "train_bal_acc": 0.8106,
+      "acc": 0.760797342192691,
+      "sens": 0.6646341463414634,
+      "spec": 0.8759124087591241,
+      "prec": 0.8650793650793651,
+      "f1": 0.7517241379310347,
+      "bal_acc": 0.7702732775502938,
+      "tp": 327,
+      "tn": 360,
+      "fp": 51,
+      "fn": 165,
+      "auc": 0.8459413882459993,
+      "spec_ci": [
+        0.8419695039075773,
+        0.9072177867348784
+      ],
+      "sens_ci": [
+        0.6216202967673555,
+        0.7063683088229181
+      ]
+    }
+  ]
+}

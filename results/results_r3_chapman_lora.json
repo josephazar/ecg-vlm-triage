@@ -1,0 +1,47 @@
+{
+  "config": {
+    "datasets": [
+      "chapman"
+    ],
+    "scorer": "qwen_lora",
+    "lora_rank": 16,
+    "epochs": 3,
+    "train_images": 1735,
+    "leads": "all",
+    "seed": 42,
+    "n_records": 12000,
+    "normal": 1470,
+    "abnormal": 10530,
+    "timestamp": "2026-06-28T05:15:02"
+  },
+  "rows": [
+    {
+      "sampler": "qwen_lora",
+      "K": 0,
+      "aggregator": "lora_r16",
+      "tau": 5.9,
+      "n_train": 1735,
+      "n_test": 6000,
+      "mean_budget": 0.0,
+      "acc": 0.86,
+      "sens": 0.8710351377018044,
+      "spec": 0.780952380952381,
+      "prec": 0.9660838424267959,
+      "f1": 0.9161006791849781,
+      "bal_acc": 0.8259937593270927,
+      "tp": 4586,
+      "tn": 574,
+      "fp": 161,
+      "fn": 679,
+      "auc": 0.909577171799394,
+      "spec_ci": [
+        0.75,
+        0.8097954960527867
+      ],
+      "sens_ci": [
+        0.8622077232546617,
+        0.8796543260716662
+      ]
+    }
+  ]
+}

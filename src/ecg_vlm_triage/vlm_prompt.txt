@@ -1,0 +1,24 @@
+Look at this ECG. Focus on the TOP panel only.
+
+Find ALL the heartbeats (sharp spikes). Now check:
+
+1. Do ANY beats go DOWNWARD (negative, below the baseline)?
+   - Normal beats point UPWARD (positive)
+   - A beat pointing DOWNWARD = ABNORMAL
+
+2. Do ANY beats look VERY DIFFERENT from the others?
+   - Compare each beat's shape to its neighbors
+   - A beat that is MUCH WIDER or has a DIFFERENT SHAPE = ABNORMAL
+
+3. Is there a LONG PAUSE (big gap) anywhere?
+   - Count the time between each pair of beats
+   - If one gap is MUCH longer than others = ABNORMAL
+
+SCORE:
+- 8-10: All beats point upward, all look similar, gaps are even
+- 4-7: Minor variations but no obvious abnormalities
+- 1-3: ANY beat goes downward OR ANY beat is much wider/different OR there's a long pause
+
+Look carefully at EACH beat. One abnormal beat = score 1-3.
+
+Give ONE number (1-10):

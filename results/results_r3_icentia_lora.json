@@ -1,0 +1,47 @@
+{
+  "config": {
+    "datasets": [
+      "icentia"
+    ],
+    "scorer": "qwen_lora",
+    "lora_rank": 16,
+    "epochs": 3,
+    "train_images": 100,
+    "leads": "0",
+    "seed": 42,
+    "n_records": 200,
+    "normal": 176,
+    "abnormal": 24,
+    "timestamp": "2026-06-28T05:19:29"
+  },
+  "rows": [
+    {
+      "sampler": "qwen_lora",
+      "K": 0,
+      "aggregator": "lora_r16",
+      "tau": 3.9,
+      "n_train": 100,
+      "n_test": 100,
+      "mean_budget": 0.0,
+      "acc": 0.74,
+      "sens": 0.0,
+      "spec": 0.8409090909090909,
+      "prec": 0.0,
+      "f1": NaN,
+      "bal_acc": 0.42045454545454547,
+      "tp": 0,
+      "tn": 74,
+      "fp": 14,
+      "fn": 12,
+      "auc": 0.49242424242424243,
+      "spec_ci": [
+        0.7613636363636364,
+        0.9111355311355311
+      ],
+      "sens_ci": [
+        0.0,
+        0.0
+      ]
+    }
+  ]
+}

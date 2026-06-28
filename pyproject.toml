@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ecg-vlm-triage"
+version = "1.0.0"
+description = "Patient-level ECG triage with vision-language models: from zero-shot failure to parameter-efficient (LoRA) recovery."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+    { name = "Joseph Azar" },
+    { name = "Raphael Couturier" },
+    { name = "Ke Du" },
+]
+keywords = ["ecg", "vision-language-models", "lora", "peft", "heart-rate-variability", "medical-imaging"]
+dependencies = [
+    "numpy",
+    "scipy",
+    "pandas",
+    "scikit-learn",
+    "matplotlib",
+    "pillow",
+    "wfdb",
+    "tqdm",
+    "torch>=2.2",
+    "transformers>=4.49",
+    "peft>=0.11",
+    "accelerate",
+]
+
+[project.optional-dependencies]
+notebooks = ["jupyter", "ipykernel", "nbconvert"]
+
+[project.urls]
+Repository = "https://github.com/josephazar/ecg-vlm-triage"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+ecg_vlm_triage = ["vlm_prompt.txt"]
