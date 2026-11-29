@@ -4,7 +4,7 @@ LoRA adaptation of the VLM for patient-level triage.
 Rank-r adapters on the attention q/k/v/o projections plus a linear head on the
 mean-pooled last hidden state, trained together under class-weighted BCE with the
 backbone frozen. In the paper this updates 15,335,424 of 8.78B params (0.17%) and
-recovers the supervised ceiling. Runs on CUDA, MPS or CPU; the paper config is the
+gets within 0.03 AUC of 12-lead CNNs trained on the same patients. Runs on CUDA, MPS or CPU; the paper config is the
 same code with ECG_VLM_MODEL set to the 8B backbone.
 """
 from __future__ import annotations

@@ -1,7 +1,7 @@
 """
 ecg_vlm_triage -- companion code for
 "From Zero-Shot Failure to Parameter-Efficient Recovery:
- Patient-Level ECG Triage with Vision-Language Models".
+ Whole-Recording ECG Triage with a Vision-Language Model".
 
 Pipeline: load a recording (:mod:`data`), tile it and compute HRV
 (:mod:`features`), select representative segments (:mod:`samplers`), render them

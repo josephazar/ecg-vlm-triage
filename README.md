@@ -1,39 +1,66 @@
-# Patient-Level ECG Triage with Vision-Language Models
+# Whole-Recording ECG Triage with a Vision-Language Model
 
 Code and notebooks for the paper *From Zero-Shot Failure to Parameter-Efficient
-Recovery: Patient-Level ECG Triage with Vision-Language Models* (under review,
+Recovery: Whole-Recording ECG Triage with a Vision-Language Model* (under revision,
 Applied Intelligence).
 
 The question we look at is whether a general-purpose vision-language model (VLM)
 can decide normal vs. abnormal for a whole ECG recording, and how to do it without
 paying to process every segment of a multi-hour record. Off-the-shelf zero-shot
-and few-shot prompting come out at chance on clinical 12-lead ECG. But the signal
-is already there in the model's frozen features (a linear probe gets AUC 0.80), and
-a LoRA adaptation of 0.17% of the weights brings it up to a fully supervised
-ceiling (AUC 0.858), on two separate cohorts. An HRV-based clustering step cuts the
-number of VLM calls by about 10x on long recordings. None of this carries over to
-single-lead long-term Holter, where plain HRV signal processing wins.
+and few-shot prompting stay near chance on clinical 12-lead ECG, whatever the
+wording, the image size or the examples we show it. The signal is there all the
+same: a linear probe on the frozen model gets AUC 0.83 from the last layer and 0.88
+from an early one, and a LoRA adaptation of 0.17% of the weights reaches 0.86. That
+is close to, but still a little below, 12-lead CNNs trained on the same 2,000
+patients (0.89). Trained on PTB-XL only, the adapted model ranks Chapman recordings
+at 0.77. On long recordings, scoring five segments instead of fifty cuts the time per
+record by 86%, but none of this carries over to single-lead long-term Holter, where
+the VLM stays near chance at any budget and plain HRV signal processing wins.
 
 <p align="center">
-  <img src="results/figures/F_ladder_final.png" width="640" alt="The adaptation ladder on PTB-XL">
+  <img src="results/figures/F_ladder_v2.png" width="720" alt="The adaptation ladder on PTB-XL">
 </p>
 
 ## Main results
 
-Patient-level held-out test AUC on the two 12-lead cohorts:
+Every row is scored on the same 2,158 held-out PTB-XL recordings (official fold 10,
+1,877 patients), and every trained model saw the same 2,000 training patients:
 
-| Method                              | PTB-XL          | Chapman |
-|-------------------------------------|-----------------|---------|
-| Zero-shot VLM                       | 0.50            | 0.55    |
-| Few-shot VLM (k=4, in-context)      | 0.53            | 0.52    |
-| HRV + gradient boosting (trained)   | 0.68            | 0.96    |
-| 1-D CNN (supervised ceiling)        | 0.85            | 0.90    |
-| Frozen-embedding probe              | 0.80            | 0.87    |
-| LoRA (0.17% params)                 | 0.858 ± 0.005   | 0.91    |
+| Method                                              | AUC                        |
+|-----------------------------------------------------|----------------------------|
+| Zero-shot VLM (3 prompts, 2 image sizes)            | 0.52 to 0.57               |
+| Four-shot VLM (2 exemplar sets)                     | 0.50 and 0.59              |
+| Linear probe on frozen features, last layer         | 0.826                      |
+| Linear probe on frozen features, layer 4            | 0.876                      |
+| LoRA, 0.17% of the weights                          | 0.861 (0.868 ± 0.007, 3 seeds) |
+| Frozen CODE ECG network + linear probe              | 0.831                      |
+| 12-lead waveform CNN                                | 0.888                      |
+| CNN on the same rendered images                     | 0.890                      |
 
-Paired DeLong tests on shared test patients: few-shot vs. zero-shot p=0.22 (not
-significant); LoRA vs. zero-shot +0.31, p=4e-13; LoRA vs. the supervised CNN +0.01,
-p=0.45 (no detectable difference). The numbers live in [`results/`](results/).
+The layer-4 probe was picked on the validation fold. Intervals, sensitivity,
+specificity and predictive values are in the paper. On Chapman-Shaoxing/Ningbo, a
+LoRA model trained within Chapman gets 0.910, and the PTB-XL model applied to
+Chapman without any Chapman data gets 0.769.
+
+<p align="center">
+  <img src="results/figures/F_layer_probe.png" width="620" alt="Frozen probes at every depth">
+</p>
+
+## What changed after review
+
+The first version of the paper overstated three things:
+
+- The figure of AUC against the number of segments had been drawn from a
+  deterministic HRV rule we used while building the pipeline, not from the VLM. With
+  the VLM's own scores there is no plateau at K=5. `results/figures/F_clustering_frontier.png`
+  now shows the real curves.
+- The Chapman result of 0.91 came from a model trained on Chapman, not from
+  transfer. The transfer number is 0.77.
+- The 1-D CNN we called a supervised ceiling only saw one lead. Against 12-lead
+  CNNs trained on the same patients, LoRA is about 0.03 behind.
+
+The code for the matched comparisons and the other checks the reviewers asked for is
+in [`revision/`](revision/).
 
 ## Models
 
@@ -66,7 +93,8 @@ src/ecg_vlm_triage/   the library (pip install -e .)
   stats.py            DeLong paired-AUC test
 notebooks/            walkthroughs, run with outputs
 scripts/              reproduce each rung and the figures
-results/              per-patient scores, JSONs, figures
+results/              per-recording scores, JSONs, figures
+revision/             matched comparisons and checks added during the revision (Slurm)
 ```
 
 ## Notebooks
@@ -119,13 +147,17 @@ python scripts/run_baselines.py --dataset ptbxl
 python scripts/make_figures.py
 ```
 
+These reproduce the original runs. The matched comparisons from the revision, where
+every method is scored on the same test recordings, run on a Slurm cluster; see
+[`revision/README.md`](revision/README.md).
+
 ## Citation
 
 ```bibtex
 @article{azar2026ecgvlm,
   title   = {From Zero-Shot Failure to Parameter-Efficient Recovery:
-             Patient-Level ECG Triage with Vision-Language Models},
-  author  = {Azar, Joseph and Couturier, Rapha\"el and Du, Ke},
+             Whole-Recording ECG Triage with a Vision-Language Model},
+  author  = {Azar, Joseph and Du, Ke and Couturier, Rapha\"el and Yan, Jiaxing and Bai, Boyang},
   journal = {Applied Intelligence (under review)},
   year    = {2026}
 }

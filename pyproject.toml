@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ecg-vlm-triage"
 version = "1.0.0"
-description = "Patient-level ECG triage with vision-language models: from zero-shot failure to parameter-efficient (LoRA) recovery."
+description = "Whole-recording ECG triage with a vision-language model: from zero-shot failure to parameter-efficient (LoRA) recovery."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }

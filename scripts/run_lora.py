@@ -3,7 +3,7 @@
 LoRA rung: insert rank-r adapters on the attention q/k/v/o projections, train a
 linear head on the mean-pooled hidden state under class-weighted BCE, and report
 held-out AUC (mean +/- std over seeds). The paper updates 0.17% of an 8.78B model
-and matches the supervised ceiling.
+and gets within 0.03 AUC of 12-lead CNNs trained on the same patients.
 
     ECG_VLM_MODEL=Qwen/Qwen3-VL-8B-Instruct \
     python scripts/run_lora.py --dataset ptbxl --train-limit 2000 --epochs 3 --seeds 0 7 42

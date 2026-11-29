@@ -1,13 +1,14 @@
 """
-Trained signal-processing baselines: the floor and the supervised ceiling.
+Trained signal-processing baselines: the floor and a supervised reference.
 
   hrv_gbm : per-patient time-domain HRV features -> histogram gradient boosting.
             Aggregating HRV over segments (mean/std/max/p90/fraction-irregular)
             preserves intermittent abnormality that a single whole-record vector
             washes out. This is the fair strong baseline (and the partly-circular
             0.96 on Icentia).
-  cnn     : a small 1-D CNN on raw single-lead windows -- the end-to-end
-            supervised reference ceiling the VLM+LoRA is measured against.
+  cnn     : a small 1-D CNN on raw single-lead windows -- an end-to-end
+            supervised reference for the VLM+LoRA. It sees one lead, so it is not a
+            ceiling for a 12-lead model; revision/cnn.py has the 12-lead CNNs.
 
 All imputation/scaling statistics are fit on the training split only.
 """

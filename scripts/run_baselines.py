@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Trained signal-processing baselines: the HRV+GBM floor and the 1-D CNN supervised
-ceiling that the VLM ladder is measured against (all fit on the training split
+Trained signal-processing baselines: the HRV+GBM floor and the single-lead 1-D CNN
+reference that the VLM ladder is measured against (all fit on the training split
 only, evaluated on the held-out test patients).
 
     python scripts/run_baselines.py --dataset ptbxl --limit 3000
@@ -21,7 +21,7 @@ def main():
     ap.add_argument("--dataset", required=True)
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--seed", type=int, default=42)
-    ap.add_argument("--no-cnn", action="store_true", help="skip the 1-D CNN ceiling")
+    ap.add_argument("--no-cnn", action="store_true", help="skip the 1-D CNN reference")
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
 
