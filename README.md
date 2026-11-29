@@ -14,8 +14,10 @@ from an early one, and a LoRA adaptation of 0.17% of the weights reaches 0.86. T
 is close to, but still a little below, 12-lead CNNs trained on the same 2,000
 patients (0.89). Trained on PTB-XL only, the adapted model ranks Chapman recordings
 at 0.77. On long recordings, scoring five segments instead of fifty cuts the time per
-record by 86%, but none of this carries over to single-lead long-term Holter, where
-the VLM stays near chance at any budget and plain HRV signal processing wins.
+record by 86%, and HRV clustering picks the windows with ectopic beats about twice as
+often as uniform sampling. None of this carries over to single-lead long-term
+Holter, though: the VLM stays near chance at any budget, and plain HRV signal
+processing wins.
 
 <p align="center">
   <img src="results/figures/F_ladder_v2.png" width="720" alt="The adaptation ladder on PTB-XL">
@@ -29,10 +31,10 @@ Every row is scored on the same 2,158 held-out PTB-XL recordings (official fold 
 | Method                                              | AUC                        |
 |-----------------------------------------------------|----------------------------|
 | Zero-shot VLM (3 prompts, 2 image sizes)            | 0.52 to 0.57               |
-| Four-shot VLM (2 exemplar sets)                     | 0.50 and 0.59              |
+| Few-shot VLM (2 to 16 examples, 2 draws each)       | 0.50 to 0.62               |
 | Linear probe on frozen features, last layer         | 0.826                      |
 | Linear probe on frozen features, layer 4            | 0.876                      |
-| LoRA, 0.17% of the weights                          | 0.861 (0.868 ± 0.007, 3 seeds) |
+| LoRA, 0.17% of the weights                          | 0.861 (0.867 ± 0.006, 5 seeds) |
 | Frozen CODE ECG network + linear probe              | 0.831                      |
 | 12-lead waveform CNN                                | 0.888                      |
 | CNN on the same rendered images                     | 0.890                      |
