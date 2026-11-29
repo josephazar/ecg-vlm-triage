@@ -8,47 +8,33 @@ print the adaptation-ladder AUCs recomputed from the released per-patient scores
 The polished paper figures (ladder, clustering illustration, 12-lead-vs-Holter)
 are shipped as PDFs/PNGs in results/figures/.
 """
-import json
+import sys
+from pathlib import Path
 import os
 import glob
 
-import numpy as np
+
 import pandas as pd
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "revision"))
+from sampling_figure import make_sampling_figure, sampling_curves
 
 RESULTS = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "results"))
 FIGDIR = os.path.join(RESULTS, "figures")
 
 
 def frontier():
-    """Cost-efficiency frontier: best AUC vs segment budget K, per sampler."""
-    path = os.path.join(RESULTS, "results_r3_icentia_mock.json")
-    if not os.path.exists(path):
-        print("frontier: results_r3_icentia_mock.json missing, skipping")
-        return
-    rows = pd.DataFrame(json.load(open(path))["rows"])
-    front = rows.groupby(["sampler", "K"]).auc.max().reset_index()
-    fig, ax = plt.subplots(figsize=(7, 4.4))
-    styles = {"hrv_kmeans": ("HRV-guided clustering", "-o"), "uniform": ("uniform", "-s"),
-              "random": ("random", "-^"), "variance": ("variance", "-d")}
-    for s, (label, mk) in styles.items():
-        d = front[front.sampler == s].sort_values("K")
-        if len(d):
-            ax.plot(d.K, d.auc, mk, label=label, markersize=6)
-    ax.axhline(front.auc.max(), ls=":", c="gray", lw=1)
-    ax.text(front.K.max() * 0.6, front.auc.max() + 0.01, "full-budget best",
-            color="gray", fontsize=8, va="bottom")
-    ax.set_xlabel("VLM calls per patient (K segments)")
-    ax.set_ylabel("Best patient-level AUC (Icentia)")
-    ax.set_title("Clustering as the efficiency front-end")
-    ax.legend(loc="lower right"); ax.grid(alpha=0.3); ax.set_ylim(0.5, 1.0)
-    fig.tight_layout()
-    out = os.path.join(FIGDIR, "frontier_regenerated.png")
-    os.makedirs(FIGDIR, exist_ok=True)
-    fig.savefig(out, dpi=150)
-    print("wrote", out)
+    """Draw the manuscript figure from the real Qwen test scores."""
+    curves = sampling_curves(Path(RESULTS) / "results_r3_icentia_qwen_per_patient.csv")
+    fig = make_sampling_figure(curves)
+    directory = Path(FIGDIR)
+    directory.mkdir(parents=True, exist_ok=True)
+    for name in ("F_clustering_frontier.pdf", "F_clustering_frontier.png", "frontier_regenerated.png"):
+        fig.savefig(directory / name, dpi=150)
+    plt.close(fig)
 
 
 def ladder_aucs():
