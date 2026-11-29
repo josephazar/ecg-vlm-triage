@@ -35,6 +35,9 @@ The order we used:
 - `layer_features.py` reruns the frozen model and keeps pooled hidden states at ten depths (the visual tokens entering the language model, every fourth decoder layer, and the last layer) with three poolings. `layer_probe.py` fits the same probe to each, picks one on validation and scores the test fold.
 - `reviewer_followup.py` and `followup_report.py` produce the paired contrasts, the error breakdown by diagnosis, rhythm and signal quality, and the confusion counts.
 - `render_dimensions.py` checks the size of every rendered PNG, and `archive_analysis.py` rebuilds the tables and the Icentia figure for the original runs from the files in `../results/`.
+- `prompt_eval.py shots<k>s<seed>` runs the in-context arm with k = 2, 4, 8 or 16 examples (half normal, then half abnormal, drawn from the training patients). It makes the same random draws as the four-shot arms, so `shots4s42` is exactly `four42`.
+- `train_vlm.py lora` with more seeds, and `seed_heads.py` for the matching linear heads on the cached features.
+- `icentia_coverage.py` needs no model. It uses the Icentia beat and rhythm annotations to count how often each segment selector picks a window with an ectopic beat, a ventricular beat or atrial fibrillation. It compares the grid's selectors with a morphology-based k-means, a combined HRV and morphology k-means, and uniform sampling after a simple quality filter.
 
 ## Statistics
 

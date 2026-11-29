@@ -11,6 +11,9 @@ from protocol import RESULTS, manifest, operating_point, save_json, save_predict
 from qwen import PROMPT, batches, inputs, setup
 
 VARIANTS = ("default", "capped", "short", "structured", "four42", "four7")
+# Shot-count sweep: "shots<k>s<seed>" draws k/2 normal then k/2 abnormal training ECGs with that
+# seed, using the same calls as the four-shot variants (shots4s42 reproduces four42 exactly).
+SHOTS = re.compile(r"shots(2|4|8|16)s(\d+)")
 SHORT = "Rate the entire 12-lead ECG from 1 (clearly abnormal) to 10 (clearly normal). Return only the integer."
 STRUCTURED = ("Assess rate and rhythm, then conduction, then ST segments and T waves across the leads. "
               "Considering the entire ECG, assign a normality score from 1 (clearly abnormal) "
@@ -19,9 +22,12 @@ STRUCTURED = ("Assess rate and rhythm, then conduction, then ST segments and T w
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("variant", choices=VARIANTS)
+    parser.add_argument("variant")
     args = parser.parse_args()
     variant = args.variant
+    sweep = SHOTS.fullmatch(variant)
+    if variant not in VARIANTS and not sweep:
+        parser.error(f"unknown variant {variant!r}")
     out = RESULTS / ("prompt_" + variant)
     if (out / "complete.json").exists():
         return
@@ -29,13 +35,13 @@ def main():
     processor, model = setup(capped=variant != "default")
     df = manifest()
     choices = []
-    if variant.startswith("four"):
-        seed = int(variant[4:])
+    if variant.startswith("four") or sweep:
+        shots, seed = (int(sweep.group(1)), int(sweep.group(2))) if sweep else (4, int(variant[4:]))
         training = split(df, "train")
         rng = np.random.default_rng(seed)
         for code, display in [(0, "NORMAL"), (1, "ABNORMAL")]:
             group = training.loc[training.label.eq(code), "record_id"]
-            choices.extend((rid, display) for rid in rng.choice(group, size=2, replace=False))
+            choices.extend((rid, display) for rid in rng.choice(group, size=shots // 2, replace=False))
     prompt = {"short": SHORT, "structured": STRUCTURED}.get(variant, PROMPT)
     save_json(out / "settings.json", {"variant": variant, "prompt": prompt, "exemplars": choices,
               "processor_image_size": dict(processor.image_processor.size), "max_new_tokens": 24})
