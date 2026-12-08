@@ -1,8 +1,8 @@
 """
 Unified ECG dataset loaders for the patient-level VLM triage paper.
 
-Every source -- whether a 24 h Holter record or a 10 s clinical strip -- is exposed
-through ONE record interface (`ECGRecord`) and ONE iterator per dataset, so the
+Every source, whether a 24 h Holter record or a 10 s clinical strip, is exposed
+through one record interface (`ECGRecord`) and one iterator per dataset, so the
 sampler/aggregator pipeline never has to know which dataset it is reading.
 
 Sources
@@ -10,16 +10,17 @@ Sources
   Holter (long, sampleable: K in {5..50} is meaningful)
     - afdb   : MIT-BIH Atrial Fibrillation DB   (250 Hz, 2-lead, ~10 h)  -> abnormal (AF)
     - nsrdb  : MIT-BIH Normal Sinus Rhythm DB   (128 Hz, 2-lead, ~24 h)  -> normal
-    - mitdb  : your existing data/{normal,abnormal}/*.csv.zip (360 Hz, 2-lead, 30 min)
-  Short clinical (10 s -> K collapses to 1: the cross-population CONTROL)
+    - mitdb  : earlier MIT-BIH set, data/{normal,abnormal}/*.csv.zip (360 Hz, 2-lead, 30 min)
+  Short clinical (10 s -> K collapses to 1: the cross-population control)
     - ptbxl   : PTB-XL 100 Hz subset            (100 Hz, 12-lead, 10 s)
     - chapman : Chapman-Shaoxing / Ningbo CSN   (500 Hz, 12-lead, 10 s)
 
 Binary label convention (patient-level triage)
 ----------------------------------------------
     1 = ABNORMAL, 0 = NORMAL, None = uncertain/unlabelled (caller decides to skip)
-The exact rule per dataset is in the mapping functions below and documented in
-LABEL_MAPPING.md. Everything is intentionally explicit and auditable.
+The PTB-XL and Chapman rules are in the label-mapping section below
+(map_ptbxl_binary, map_chapman_binary); the other datasets are labelled in their
+iterators (Icentia11k in iter_icentia).
 
 Dependencies: wfdb, numpy, scipy, pandas.
 """
@@ -41,9 +42,7 @@ except ImportError:  # loaders for the csv.zip MIT-BIH still work without wfdb
     wfdb = None
 
 
-# ===========================================================================
 # Uniform record interface
-# ===========================================================================
 @dataclass
 class ECGRecord:
     record_id: str                 # unique id, e.g. "ptbxl/00123" or "afdb/04015"
@@ -82,16 +81,15 @@ class ECGRecord:
                 f"{self.n_leads}-lead, label={self.label}, long={self.is_long})")
 
 
-# ===========================================================================
-# Label mapping (the single source of truth -- mirror in LABEL_MAPPING.md)
-# ===========================================================================
+# Label mapping
 # PTB-XL diagnostic superclasses; a record is NORMAL iff its diagnostic
 # superclass set is a subset of {'NORM'} (i.e. NORM and nothing else).
 PTBXL_NORMAL_SUPERCLASSES = {"NORM"}
 
 # Chapman/CSN: SNOMED-CT code for sinus rhythm. A record is NORMAL iff its Dx
-# set is a subset of NORMAL (pure sinus rhythm). Sinus brady/tachy are treated
-# as abnormal here by default -- flip via CHAPMAN_NORMAL_SNOMED if you disagree.
+# set is a subset of CHAPMAN_NORMAL_SNOMED (pure sinus rhythm). Sinus brady/tachy
+# are treated as abnormal by default; adding their codes to CHAPMAN_NORMAL_SNOMED
+# (below) counts them as normal.
 CHAPMAN_NORMAL_SNOMED = {"426783006"}            # sinus rhythm
 # Commonly-used looser alternative (uncomment to also count these as normal):
 # CHAPMAN_NORMAL_SNOMED |= {"426177001",          # sinus bradycardia
@@ -112,9 +110,7 @@ def map_chapman_binary(dx_codes: set[str]) -> Optional[int]:
     return 0 if dx_codes <= CHAPMAN_NORMAL_SNOMED else 1
 
 
-# ===========================================================================
 # Holter loaders (wfdb)
-# ===========================================================================
 def _read_wfdb(path_no_ext):
     rec = wfdb.rdrecord(path_no_ext)
     sig = np.asarray(rec.p_signal, dtype=np.float64)   # (n_samples, n_sig)
@@ -176,15 +172,15 @@ _ICENTIA_BEATS = _ICENTIA_ECTOPIC | {"N"}
 def iter_icentia(db_dir: str, limit: Optional[int] = None,
                  ectopy_thresh: float = 0.05) -> Iterator[ECGRecord]:
     """Icentia11k: single-lead, 250 Hz, ~70-min segments, per-patient dirs
-    pXXXXX/ with segments pXXXXX_sNN.{dat,hea,atr}. The large-cohort Holter source
-    that gives the patient-level study real statistical power.
+    pXXXXX/ with segments pXXXXX_sNN.{dat,hea,atr}. The largest Holter cohort
+    in the study.
 
-    Patient-level binary label (from the FIRST available segment's annotations, so
-    label and signal come from the same recording):
-      ABNORMAL (1) if AF/AFlutter rhythm is annotated OR ectopic-beat fraction
-      exceeds `ectopy_thresh`; otherwise NORMAL (0). label_raw records the evidence,
-      so the rule is auditable and easy to adjust. SANITY-CHECK the class balance on
-      first run -- the beat/rhythm symbol scheme should be verified against the data.
+    Patient-level binary label, from the annotations of the first available segment
+    (so label and signal come from the same recording):
+      ABNORMAL (1) if an AF/AFlutter rhythm is annotated or the fraction of ectopic
+      beats (_ICENTIA_ECTOPIC among _ICENTIA_BEATS) exceeds `ectopy_thresh`;
+      otherwise NORMAL (0). label_raw keeps the AF flag and the ectopic fraction.
+      The paper reports the resulting class counts.
     """
     pdirs = sorted(glob.glob(os.path.join(db_dir, "p*", "p*")))   # e.g. .../p00/p00000
     n = 0
@@ -216,11 +212,9 @@ def iter_icentia(db_dir: str, limit: Optional[int] = None,
             return
 
 
-# ===========================================================================
-# Existing MIT-BIH csv.zip loader (your current data/ layout)
-# ===========================================================================
+# MIT-BIH csv.zip loader (data/ layout of the earlier study)
 def iter_mitbih_csvzip(data_dir: str, fs: float = 360.0) -> Iterator[ECGRecord]:
-    """Your current layout: data/normal/*.csv.zip (label 0), data/abnormal/*.csv.zip (label 1)."""
+    """Layout: data/normal/*.csv.zip (label 0), data/abnormal/*.csv.zip (label 1)."""
     import pandas as pd
     for sub, lab in (("normal", 0), ("abnormal", 1)):
         for zp in sorted(glob.glob(os.path.join(data_dir, sub, "*.csv.zip"))):
@@ -239,9 +233,7 @@ def iter_mitbih_csvzip(data_dir: str, fs: float = 360.0) -> Iterator[ECGRecord]:
                             label=lab, label_raw=sub, is_long=True)
 
 
-# ===========================================================================
 # Short clinical 12-lead loaders (the K=1 control)
-# ===========================================================================
 def _ptbxl_code2super(db_dir: str) -> dict:
     import pandas as pd
     scp = pd.read_csv(os.path.join(db_dir, "scp_statements.csv"), index_col=0)
@@ -298,13 +290,11 @@ def iter_chapman(db_dir: str, limit: Optional[int] = None) -> Iterator[ECGRecord
             return
 
 
-# ===========================================================================
 # Shared helpers used by the sampler/aggregator pipeline
-# ===========================================================================
 def segment_indices(rec: ECGRecord, seg_seconds: float,
                     stride_seconds: Optional[float] = None) -> list[tuple[int, int]]:
     """Non-overlapping (or strided) [start, end) sample windows over a recording.
-    On a 10 s short ECG this naturally yields ~1 window -> the K=1 degenerate case."""
+    On a 10 s short ECG this yields ~1 window, the K=1 degenerate case."""
     seg = int(round(seg_seconds * rec.fs))
     stride = int(round((stride_seconds or seg_seconds) * rec.fs))
     if seg <= 0 or rec.n_samples < seg:
@@ -365,9 +355,7 @@ def load_records(dataset: str, limit: Optional[int] = None, data_root: Optional[
     return recs[:limit] if limit is not None else recs
 
 
-# ===========================================================================
 # Smoke test: run whatever is already on disk and report shapes + label balance
-# ===========================================================================
 if __name__ == "__main__":
     BASE = os.path.dirname(os.path.abspath(__file__))
 

@@ -1,9 +1,9 @@
 """
 Per-segment feature extraction for the patient-level pipeline.
 
-R-peak detection and time-domain HRV are ported verbatim from
-hybrid_ecg_generalized.py (Pan-Tompkins-style band-pass + adaptive threshold),
-but every sample-count constant is derived from `fs` so the code is correct on
+R-peak detection and time-domain HRV follow our earlier MIT-BIH code
+(Pan-Tompkins-style band-pass + adaptive threshold, written for 360 Hz). Here
+every sample-count constant is derived from `fs`, so the code is correct on
 250 Hz (afdb), 128 Hz (nsrdb), 360 Hz (mitdb), 100 Hz (ptbxl), 500 Hz (chapman).
 """
 from __future__ import annotations
@@ -51,8 +51,8 @@ def build_segment_table(signal: np.ndarray, fs: float, seg_seconds: float,
     """Tile a recording into candidate windows and feature-ize each one.
 
     Returns one dict per window: position, HRV features, and signal variance
-    (a cheap sampler feature). On a 10 s short ECG this yields ~1 window -> the
-    natural K=1 degenerate case the paper's control relies on.
+    (a cheap sampler feature). On a 10 s short ECG this yields ~1 window, the
+    K=1 case used for the short-ECG control.
     """
     n = signal.shape[0]
     seg = int(round(seg_seconds * fs))

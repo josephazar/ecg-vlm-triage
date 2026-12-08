@@ -6,7 +6,7 @@ Add a new strategy = add one function + one SAMPLERS entry. Every sampler has
 the signature  sample(table, K, rng) -> list[int].
 
 On a short ECG the table has ~1 row, so every sampler returns that single index
-(K collapses to 1) -- the degenerate control case, handled uniformly.
+(K collapses to 1, the degenerate control case).
 """
 from __future__ import annotations
 import numpy as np
@@ -45,8 +45,8 @@ def variance_sampler(table, K, rng):
 def hrv_kmeans_sampler(table, K, rng, seed: int = 42):
     """HRV-guided K-means: cluster segments in standardized HRV space, take the
     segment nearest each centroid (diverse coverage incl. anomalous segments).
-    Uses StandardScaler instead of the old magic /100,/200,/100,/20 divisors so
-    cluster geometry transfers across datasets."""
+    Features are standardised with StandardScaler, so the cluster geometry is
+    comparable across datasets."""
     from sklearn.cluster import KMeans
     from sklearn.preprocessing import StandardScaler
 
@@ -68,10 +68,10 @@ def hrv_kmeans_sampler(table, K, rng, seed: int = 42):
     return sorted(set(chosen))
 
 
-def repr_kmeans_sampler(table, K, rng):  # placeholder for Ke's image-representation clustering
+def repr_kmeans_sampler(table, K, rng):  # placeholder, not registered in SAMPLERS
     raise NotImplementedError(
-        "Image-representation (CWT/MTF) clustering is Ke's contribution and is "
-        "intentionally not implemented here (see review: overlaps paper_v2)."
+        "Clustering on image representations (CWT/MTF) is not implemented in this "
+        "code base."
     )
 
 
@@ -80,5 +80,5 @@ SAMPLERS = {
     "uniform": uniform_sampler,
     "variance": variance_sampler,
     "hrv_kmeans": hrv_kmeans_sampler,
-    # "repr_kmeans": repr_kmeans_sampler,   # Ke's side
+    # "repr_kmeans": repr_kmeans_sampler,   # not implemented
 }

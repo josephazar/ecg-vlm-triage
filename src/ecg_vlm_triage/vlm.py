@@ -30,9 +30,7 @@ FEWSHOT_QUERY = ("Now classify THIS ECG. Give ONE number (1-10): "
                  "10 = clearly normal, 1 = clearly abnormal.")
 
 
-# ---------------------------------------------------------------------------
 # Loading
-# ---------------------------------------------------------------------------
 def load_vlm(model_id: str | None = None, device: str | None = None, dtype=None):
     """Load (model, processor). Single-device placement (no ``device_map``) so the
     same handle is usable for generation, hidden-state extraction, and LoRA."""
@@ -50,9 +48,7 @@ def load_vlm(model_id: str | None = None, device: str | None = None, dtype=None)
     return model, processor
 
 
-# ---------------------------------------------------------------------------
 # Message construction
-# ---------------------------------------------------------------------------
 def build_messages(image, prompt=DEFAULT_PROMPT, system=SYSTEM_PROMPT, exemplars=None):
     """Chat messages for one query image, optionally preceded by labelled
     in-context exemplars (a list of ``(PIL_image, "normal"|"abnormal")``)."""
@@ -77,9 +73,7 @@ def _prepare_inputs(model, processor, messages):
     return inputs.to(model.device)
 
 
-# ---------------------------------------------------------------------------
 # Generative readout (zero-shot / few-shot)
-# ---------------------------------------------------------------------------
 def generate_text(model, processor, messages, max_new_tokens=256) -> str:
     import torch
     inputs = _prepare_inputs(model, processor, messages)
@@ -105,9 +99,7 @@ def score_image(model, processor, image, prompt=DEFAULT_PROMPT, system=SYSTEM_PR
     return (score, text) if return_text else score
 
 
-# ---------------------------------------------------------------------------
 # Frozen representation (linear-probe rung)
-# ---------------------------------------------------------------------------
 def embed_image(model, processor, image, prompt="Describe this ECG.", system=SYSTEM_PROMPT) -> np.ndarray:
     """Mean-pool the last hidden state over tokens for one image -> a fixed-length
     embedding. No weight is updated; this is the feature the frozen probe reads."""

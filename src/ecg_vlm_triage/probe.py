@@ -3,9 +3,9 @@ Frozen-embedding linear probe (the diagnostic rung of the ladder).
 
 The backbone is never updated. We mean-pool its last hidden state for each image
 (:func:`vlm.embed_image`), then fit an L2-regularised logistic regression on the
-training split only. If the probe recovers strong AUC while zero-shot is at
-chance, the discriminative signal is already in the representation and the
-failure is one of readout, not perception.
+training split only. If the probe reaches a high AUC while zero-shot is near
+chance, the discriminative signal is already in the representation, and the
+zero-shot failure lies in the generative readout.
 """
 from __future__ import annotations
 import numpy as np

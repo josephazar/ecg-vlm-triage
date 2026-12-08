@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Pointers for obtaining the datasets. They are public but are NOT redistributed
+Pointers for obtaining the datasets. They are public but are not redistributed
 with this repository; download them into $ECG_DATA_ROOT with the folder names the
 loaders expect.
 

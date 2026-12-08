@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
 """
-Fast DeLong test for the difference between two CORRELATED ROC AUCs (two scorers
-evaluated on the SAME test patients) -- exactly our VLM-vs-baseline comparison.
-Implements Sun & Xu (2014) fast DeLong. Returns both AUCs and the two-sided p-value.
+Fast DeLong test for the difference between two correlated ROC AUCs, i.e. two scorers
+evaluated on the same test patients (for example the VLM and a trained baseline).
+Implements the fast DeLong algorithm of Sun & Xu (2014). Returns both AUCs and the
+two-sided p-value.
 
 CLI: compare a scorer's per-patient scores against a baseline's, on the shared test set.
-Both files are grids (multiple sampler,K,aggregator rows per patient), so BOTH --a-cell
-and --b-cell are MANDATORY -- each must select exactly one row per record_id, or the
-paired test is silently corrupted by duplicate/misaligned rows.
-  python delong.py --a results_r3_ptbxl_qwen_k1_per_patient.csv     --a-cell hrv_kmeans,1,mean \
-                   --b results_r3_ptbxl_baseline_per_patient.csv    --b-cell hrv_gbm,0,proba
-Score convention (must match across files): patient_score is NORMALITY (higher=normal);
-we convert to an abnormality score (10 - patient_score) so higher = more likely abnormal.
+The files are grids (several sampler,K,aggregator rows per patient), so both --a-cell
+and --b-cell are required. Each must select exactly one row per record_id; duplicate
+or misaligned rows would corrupt the paired test.
+From the repository root:
+  python src/ecg_vlm_triage/stats.py \
+    --a results/results_r2_ptbxl_qwen_k1_per_patient.csv --a-cell hrv_kmeans,1,mean \
+    --b results/results_r3_ptbxl_baseline_per_patient.csv --b-cell hrv_gbm,0,proba
+Score convention (must match across files): patient_score is a normality score
+(higher = normal); it is converted to an abnormality score (10 - patient_score), so
+higher = more likely abnormal.
 """
 from __future__ import annotations
 import numpy as np
@@ -70,8 +74,8 @@ if __name__ == "__main__":
     import argparse, pandas as pd
     ap = argparse.ArgumentParser()
     ap.add_argument("--a", required=True); ap.add_argument("--b", required=True)
-    ap.add_argument("--a-cell", required=True, help="sampler,K,aggregator to select ONE row/patient from file A")
-    ap.add_argument("--b-cell", required=True, help="sampler,K,aggregator to select ONE row/patient from file B")
+    ap.add_argument("--a-cell", required=True, help="sampler,K,aggregator that selects one row per patient in file A")
+    ap.add_argument("--b-cell", required=True, help="sampler,K,aggregator that selects one row per patient in file B")
     args = ap.parse_args()
 
     def pick(f, cell):
@@ -86,8 +90,8 @@ if __name__ == "__main__":
     sa, ya = pick(args.a, args.a_cell); sb, yb = pick(args.b, args.b_cell)
     common = sa.index.intersection(sb.index)            # align on shared test patients
     if len(common) == 0:
-        raise SystemExit(f"no shared test record_ids (A had {len(sa)}, B had {len(sb)}) "
-                         f"-- cohort/format mismatch?")
+        raise SystemExit(f"no shared test record_ids (A had {len(sa)}, B had {len(sb)}); "
+                         f"check that both files come from the same cohort and format")
     dropped = (len(sa) - len(common)) + (len(sb) - len(common))
     y = ya.loc[common].values
     auc_a, auc_b, p = delong_roc_test(y, sa.loc[common].values, sb.loc[common].values)

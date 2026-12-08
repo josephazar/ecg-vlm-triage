@@ -4,9 +4,9 @@ Trained signal-processing baselines: the floor and a supervised reference.
   hrv_gbm : per-patient time-domain HRV features -> histogram gradient boosting.
             Aggregating HRV over segments (mean/std/max/p90/fraction-irregular)
             preserves intermittent abnormality that a single whole-record vector
-            washes out. This is the fair strong baseline (and the partly-circular
-            0.96 on Icentia).
-  cnn     : a small 1-D CNN on raw single-lead windows -- an end-to-end
+            washes out. On Icentia, whose label is derived from rhythm and beat
+            annotations, HRV methods are partly circular (the HRV rule reaches 0.96).
+  cnn     : a small 1-D CNN on raw single-lead windows, an end-to-end
             supervised reference for the VLM+LoRA. It sees one lead, so it is not a
             ceiling for a 12-lead model; revision/cnn.py has the 12-lead CNNs.
 

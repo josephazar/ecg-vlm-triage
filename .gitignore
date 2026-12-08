@@ -1,4 +1,4 @@
-# Datasets are NOT redistributed -- download them yourself (see scripts/download_data.py)
+# Datasets are not redistributed (see scripts/download_data.py)
 data/
 datasets/
 *.dat
@@ -24,6 +24,6 @@ venv/
 # OS
 .DS_Store
 
-# Secrets -- never commit credentials
+# Credentials
 .env
 *.key

@@ -1,5 +1,5 @@
 """
-ecg_vlm_triage -- companion code for
+ecg_vlm_triage: companion code for
 "From Zero-Shot Failure to Parameter-Efficient Recovery:
  Whole-Recording ECG Triage with a Vision-Language Model".
 

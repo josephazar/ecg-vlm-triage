@@ -5,8 +5,8 @@ print the adaptation-ladder AUCs recomputed from the released per-patient scores
 
     python scripts/make_figures.py
 
-The polished paper figures (ladder, clustering illustration, 12-lead-vs-Holter)
-are shipped as PDFs/PNGs in results/figures/.
+The other paper figures (ladder, clustering illustration, 12-lead-vs-Holter) are
+included as PDFs/PNGs in results/figures/.
 """
 import sys
 from pathlib import Path

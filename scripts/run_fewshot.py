@@ -38,7 +38,7 @@ def main():
     assign_split(records, seed=args.seed)
     rng = np.random.default_rng(args.seed)
 
-    # exemplars come from the TRAIN split only (balanced)
+    # exemplars come from the train split only (balanced)
     train = [r for r in records if r.split != "test"]
     pos = [r for r in train if r.label == 1]
     neg = [r for r in train if r.label == 0]

@@ -1,12 +1,11 @@
 """
 Plugin aggregators: fuse K per-segment normality scores (1-10, higher = more
-normal) into ONE patient-level normality score (1-10). A single threshold tau is
+normal) into one patient-level normality score (1-10). A single threshold tau is
 applied downstream: score >= tau -> Normal, else Abnormal.
 
-This is the paper's centerpiece. The existing MIT-BIH run already shows the
-phenomenon: on identical segment scores, MIN -> 8.3% normal specificity vs
-MEAN -> 75%. Every operator below returns a normality score so the threshold
-sweep / AUC is comparable across operators.
+On identical segment scores from the earlier MIT-BIH run, min gave a specificity
+of 8.3% and mean 75%. Every operator below returns a normality score, so the
+threshold sweep and the AUC are comparable across operators.
 
 Signature: aggregate(scores: list[float], feats: list[dict] | None) -> float
 """
@@ -18,8 +17,8 @@ SEG_TAU = 6.5
 
 
 def agg_min(scores, feats=None):
-    """Most conservative: the single most-abnormal segment decides. 1-(1-p)^K
-    false-positive blow-up -> destroys specificity as K grows."""
+    """Most conservative: the single most-abnormal segment decides. False positives
+    grow as 1-(1-p)^K, so specificity falls as K grows."""
     return float(np.min(scores))
 
 
@@ -35,7 +34,7 @@ def agg_max(scores, feats=None):
 def make_top_k(k: int):
     """k-th most-abnormal segment's score. Patient flagged abnormal iff at least
     k segments are below tau  <=>  the k-th smallest score is below tau.
-    k=1 reduces to MIN; larger k is a softened, noise-robust MIN."""
+    k=1 reduces to min; a larger k ignores up to k-1 isolated low scores."""
     def agg(scores, feats=None):
         s = np.sort(scores)
         return float(s[min(k, len(s)) - 1])
@@ -46,7 +45,7 @@ def make_top_k(k: int):
 def agg_hrv_weighted(scores, feats):
     """Weighted mean, weighting each segment by how anomalous its HRV is
     (z-ish anomaly from rr_std, rmssd, cv). Anomalous segments pull the patient
-    score harder, without the brittleness of a hard MIN."""
+    score harder, without the brittleness of a hard min."""
     if not feats:
         return float(np.mean(scores))
     anom = []

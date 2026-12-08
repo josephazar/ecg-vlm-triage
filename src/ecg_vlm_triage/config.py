@@ -6,7 +6,7 @@ Everything is overridable from the environment so the same code runs on a laptop
 
   ECG_VLM_MODEL   default "Qwen/Qwen2-VL-2B-Instruct"  (paper used "Qwen/Qwen3-VL-8B-Instruct")
   ECG_VLM_DEVICE  "cuda" | "mps" | "cpu"   (auto-detected if unset)
-  ECG_VLM_DTYPE   "bfloat16" | "float16" | "float32"  (sensible per-device default)
+  ECG_VLM_DTYPE   "bfloat16" | "float16" | "float32"  (per-device default)
   ECG_DATA_ROOT   directory holding the datasets (default: ../../datasets)
   ECG_VLM_MAXPIX  processor max_pixels cap (default 512*512) to bound vision tokens
 """
@@ -25,7 +25,7 @@ MODEL_ID = os.environ.get("ECG_VLM_MODEL", DEFAULT_MODEL)
 # --- Data ------------------------------------------------------------------
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _REPO = os.path.abspath(os.path.join(_HERE, "..", ".."))
-# Datasets are not redistributed with the repo; point ECG_DATA_ROOT at your copy.
+# Datasets are not redistributed with the repo; ECG_DATA_ROOT points to a local copy.
 # The default reaches the sibling `datasets/` folder used during development.
 DATA_ROOT = os.environ.get("ECG_DATA_ROOT", os.path.abspath(os.path.join(_REPO, "..", "datasets")))
 

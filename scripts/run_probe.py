@@ -2,8 +2,8 @@
 """
 Frozen-probe rung: mean-pool the frozen backbone's last hidden state for each
 patient's rendered ECG, fit an L2 logistic probe on the training split only, and
-report held-out AUC. If the probe is strong while zero-shot is at chance, the
-signal is in the representation (readout failure, not perception).
+report held-out AUC. A high probe AUC with zero-shot near chance means the signal
+is in the representation and the failure is in the readout.
 
     python scripts/run_probe.py --dataset ptbxl --limit 3000
 """
