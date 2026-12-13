@@ -32,7 +32,8 @@ def setup(seed=42, capped=True):
     return processor, model
 
 
-def inputs(processor, ids, prompt=QUESTION, exemplars=()):
+def inputs(processor, ids, prompt=QUESTION, exemplars=(), prefix=""):
+    # prefix: text placed after the assistant tag, as if the model had already written it.
     conversations, images = [], []
     for rid in ids:
         content = []
@@ -44,7 +45,7 @@ def inputs(processor, ids, prompt=QUESTION, exemplars=()):
         with Image.open(asset(rid, ".png")) as picture:
             images.append(picture.convert("RGB"))
         message = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": content}]
-        conversations.append(processor.apply_chat_template(message, tokenize=False, add_generation_prompt=True))
+        conversations.append(processor.apply_chat_template(message, tokenize=False, add_generation_prompt=True) + prefix)
     return processor(text=conversations, images=images, padding=True, return_tensors="pt").to("cuda")
 
 
